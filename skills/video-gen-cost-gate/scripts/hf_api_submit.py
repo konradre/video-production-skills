@@ -119,7 +119,29 @@ def submit_one(endpoint, body, label):
     return None, {'error': f'concurrency limit still held after {MAX_CONCURRENT_RETRIES} waits'}
 
 
+def swap_note(root, prompt):
+    """The line printed beside an object swap's cost when nobody wrote the swap check, else None. Plain ASCII, so no console
+    encoding can stop a submit on it; it is printed and nothing else reads it."""
+    swap = os.path.splitext(prompt)[0] + '.swap.json'
+    if os.path.exists(swap if os.path.isabs(swap) else os.path.join(root, swap)): return None
+    return ('  WARN no swap check at ' + swap.encode('ascii', 'backslashreplace').decode() + ": the clip's actions are kept, so ask whether "
+            'the new subject can do each one (video-prompt-dialects DIALECTS.md, "the swap check").')
+
+
+def selftest():
+    """Offline: the swap note, in every state and on every console. Nothing is priced, gated or sent."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, 'p')); open(os.path.join(d, 'p', 'B.swap.json'), 'w').close()
+        missing, there, odd = swap_note(d, 'p/A.txt'), swap_note(d, 'p/B.txt'), swap_note(d, 'p/\u00e9\u4e2d.txt')
+        absolute = swap_note('/nowhere', os.path.join(d, 'p', 'B.txt'))
+        ok = bool(missing) and there is None and absolute is None and all(x.encode(e) for x in (missing, odd) for e in ('ascii', 'gbk', 'big5', 'cp1252'))
+    print(f"SELFTEST {'PASS' if ok else 'FAIL'}: the swap note prints when the file is missing, is silent when it is there, and encodes everywhere")
+    return 0 if ok else 1
+
+
 def main():
+    if sys.argv[1:] == ['--selftest']: sys.exit(selftest())
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--root', default='.')
     ap.add_argument('--scene', required=True)
@@ -243,6 +265,9 @@ def main():
     print(gate.fmt(rows))
     n_fail = sum(1 for r in rows if r[1] == 'FAIL')
     print('REFS-GATE PASS' if ok else f'REFS-GATE FAIL ({n_fail} row(s))')
+
+    if a.mode == 'object-swap' and swap_note(root, a.prompt):
+        print(swap_note(root, a.prompt))
 
     dur = a.duration if a.duration is not None else in_s
     has_video_ref = bool(vrefs) or a.mode in ('edit', 'extend')

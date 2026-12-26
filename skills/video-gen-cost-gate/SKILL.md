@@ -122,7 +122,9 @@ criterion.** The table — modes, prices, caps, moderation classes, upload conve
 - **A person or object swapped into an EXISTING clip → the Higgsfield API's Genjutsu** (`--model genjutsu --mode
   object-swap`, or `motion-transfer` to drive a reference with the clip's motion) — the one route that re-casts
   footage we already hold. Priced per second of INPUT, rounded up (USD 0.318 @480p, list); the source is the gate's
-  start image and its length is probed, never typed (`references/VENUES.md` § Video).
+  start image and its length is probed, never typed (`references/VENUES.md` § Video). An object swap keeps the
+  clip's motion, so the swap check comes before its ask (`video-prompt-dialects` DIALECTS.md § the swap check); a line above
+  the cost says when its file is missing.
 - **A prompt for an audio-driven take carries the VO's own speech windows as numeric beats** — it fixes the ENDPOINT
   (end-of-line error 0.83 s → 0.06 s, measured) but not the interior: the model buys the ending by elongating one word.
   🔴 **Do NOT repair the residue by retiming in post on the strength of a metric** — two repairs measured better and were

@@ -355,6 +355,42 @@ rule for an audio-driven take (numeric speech windows, `video-gen-cost-gate` § 
   still; photoreal identity sheets keep asymmetry, age cues and skin texture ("the same person photographed
   repeatedly, not a redesigned digital asset"); crop to single views before any video upload.
 
+## A subject swapped into an existing clip — the swap check (every venue)
+
+An object swap, a video edit that replaces a person, a garment or a product, a remake of a reference clip with our cast:
+the clip's motion is kept, so the new subject performs every action the old one did — the ones it cannot do included. Two
+hands pull open the coat of a man who now wears a closed zip; a hand goes into a pocket the new jacket lacks. The model
+draws something, and it is wrong exactly where the viewer looks.
+
+**Before the prompt is written**, walk the SOURCE clip shot by shot and list every moment a body or a hand touches what is
+being replaced: opens, zips, lifts, pockets, puts on, pours, bites, leans on, turns so that it swings. Ask three things of
+the new subject at each one:
+
+1. **Has it the part?** A pocket, a handle, a lid, a collar, long hair.
+2. **Does its state allow it?** A closed zip does not fall open; a full cup does not tip.
+3. **Do its weight and material move like that?** A stiff down jacket does not flare on a turn; a steel case is not
+   tossed like a cardboard one.
+
+A "no" is one row of the shot's swap file, `prompts/v2v/<SHOT>.swap.json` — beside the prompt, same stem:
+
+```json
+{"swaps": [{"from": "the open vest", "to": "the closed down jacket"}],
+ "adapt": [{"at": 7.5, "source": "both hands pull the vest open", "why": "the jacket is zipped to the chest",
+            "now": "both hands smooth the closed jacket front outward"}]}
+```
+
+- **`now` keeps the arms' path and changes the result** — the first choice, because the motion comes from the clip whatever
+  the prompt says. Second: the state changes on screen first (she unzips, then opens it). Last: the action goes.
+- `now` is written into the prompt as the action at that time, affirmatively; the source action is never named, not even
+  to forbid it (LINT L3).
+- **Checked and everything holds → `"adapt": []`.** The empty list says somebody looked; a missing key or file says nobody did.
+- The landed take is read at those seconds first (`video-take-review` `window_frames.py`), before the face and the look.
+
+`prompt_lint.py --swap <file>` reads the file against the prompt (L45), and `hf_api_submit.py --mode object-swap` prints a
+line above the cost when the file is missing. Both only warn (`--strict` turns a lint warning into a failure, as for every
+row). Pattern: `rea-video` (`video-production`
+CONTEXT-MAP), re-authored; **not yet measured on a take of ours**.
+
 ## Where the venues differ — the compiler's core diff
 
 | axis | Seedance 2.5 | MiniMax H3 |

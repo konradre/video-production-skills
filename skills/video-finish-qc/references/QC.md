@@ -104,6 +104,26 @@ kit, 2026-09). Two judgement rows read what a defect list cannot:
 | on-screen text vs the approved copy | `designed-elements` `literal_audit.py <composition> --approved <copy>` on the SOURCE | a string no sampled frame showed — a counter's intermediate, a label on a transition, a stale kicker |
 | motion on the render | `decoded_checks.py motion <render | frames-dir> --accepted <the element's own hard changes>` (repeatable: seconds, a caption manifest, an explainer's `compositions/captions.html` — each caption's show and hide — or its `timeline.json` — each scene cut) — pops, steps and the flash rows (the whole frame, the phone 10° field, red), every row a WARN; a frames-dir at its composition's data-fps unless `--fps`; `--tiles` adds a per-tile step read (4×4) as a LEAD: it reaches a small element's snap, and designed slams, wipes, bar slashes and shakes fire it too | a one-frame snap a viewer sees and no row named. Measured: the whole-frame read caught both engine two-tween steps and fired on none of 39 designed renders; per tile it fired on two designs — every hit on one kit was designed, and on a shipped card it caught one of three real snaps, 5 % over its threshold |
 
+## What clients catch and critics miss — read by eye before the ask
+
+A critic, an agent's or a person's, looks at settled frames and at what a defect list names. On a 20 s concept ad by the
+author of `motion-video-kit` (`video-production` CONTEXT-MAP) the critics said ship at the second version; the client then found nine more things over seven versions, most of
+them sound and pacing. The first six rows are from that film, the last from the same author's wider list. **Leads from someone
+else's work, not our measurements**; a row earns its place here when a round of ours repeats it (`client-rounds` § 3, the
+check row).
+
+| read | how | the note, where the source quotes one |
+|---|---|---|
+| text over text while a transition runs | EVERY frame of every crossfade, wipe and slide that carries type, never only the settled frame before and after (`video-take-review` `window_frames.py` over the transition) | — |
+| a state word that contradicts its value | each label beside its number at the start, the middle and the end of its animation: "Open" while the count runs down | — |
+| dead space in a screen meant for a glance | an empty band between a title and its number; a number not centred between its label and its bar; a tile that adds nothing to the headline | "So much empty space" |
+| the opening | frame 0 is a finished composition: no half-entered word, no empty field waiting for its title (the poster row checks that frame's brightness, or a frame you named — not whether it is finished; an opening the brief wants black or empty is declared, `qc.poster: "none"`, and passes here) — and the first shot does not linger | "Start the video with this frame" |
+| the music | no stop, splice or cut-off last hit the brief did not ask for; an ending that lands where the plan puts it (a track timed backwards from the last picture gets there). Two cues, or a silence, that the plan names are not faults | "unnecessary sudden cuts" |
+| the hero's sound | the one or two sounds the piece is built on, heard on a laptop at normal volume with the music playing; the sfx row proves a cue is in the mix, not that anyone hears it | "Maybe we can't even hear it" |
+| uneven rows | list rows of one height, one shared left edge, equal gaps — measured on the frame, not judged | "Not spaced equally" |
+
+Report each row `checked`, `fixed`, or `not checked` with why; an empty row is never read as a pass.
+
 ## Audio provenance
 
 Every finish step earns a cheap verification immediately before it runs — a written plan is a set of

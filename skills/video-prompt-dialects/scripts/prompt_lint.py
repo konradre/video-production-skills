@@ -4,13 +4,15 @@ references/LINT.md). FAIL rows (slots, char cap) exit 1; WARN rows are printed a
 prompt or in the GO ask.
 
   prompt_lint.py [--dialect seedance-2.5|seedance-2.0|minimax-h3|create-a-meme|kie] [--refs A,B,C]
-                 [--cap N] [--caps-stoplist WORD,WORD] [--locked <first-line prompt>] [--strict] <prompt.txt>
-  prompt_lint.py --selftest     the photoreal rows L38-L41 and the camera-while-the-product-works row L42 against
+                 [--cap N] [--caps-stoplist WORD,WORD] [--locked <first-line prompt>] [--swap <SHOT>.swap.json] [--strict] <prompt.txt>
+  prompt_lint.py --selftest     the photoreal rows L38-L41, the camera-while-the-product-works row L42 and the swap row L45 against
                                 known-good and known-bad prompts
 
 --refs   the reference NAMES in slot order (their count is the slot maximum the prompt may cite)
 --locked the prompt a model-voiced series was calibrated on (its first line): any sentence that differs outside the
          quoted line WARNs (L36) — only the words change between lines
+--swap   the shot's swap file (DIALECTS § the swap check): warns when nobody checked the source's actions against the new
+         subject, or when a rewritten action is not in the prompt (L45)
 --strict promote every WARN to FAIL
 
 A quoted or braced line is DIALOGUE: its words are spoken, never subjects and never prohibitions. The negation scan (L3)
@@ -41,6 +43,45 @@ ACTION_VERB = re.compile(r'\b(\w+?(?:s|es))\b', re.I)  # crude: third-person ver
 QUOTED = re.compile(r'"[^"\n]*"|“[^”\n]*”|\{[^{}\n]*\}|<d>.*?</d>', re.S)   # dialogue spans: straight/curly quotes, {braces}, H3 <d>
 CAPWORD = re.compile(r"\b[A-Z][A-Z']{1,}\b")
 CUT = re.compile(r'(?:Cut|Shot|Stage)\s*(\d+)\s*\((\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\s*s\)\s*:\s*(.*?)(?=(?:Cut|Shot|Stage)\s*\d+\s*\(|【|$)', re.S)
+
+
+SMALL = {'the', 'and', 'with', 'into', 'from', 'onto', 'over', 'that', 'this', 'then', 'both', 'her', 'his', 'their', 'its', 'she', 'they', 'while', 'for', 'are', 'stays'}
+
+
+SPOKEN = re.compile('|'.join(f'{a}(?:(?!\\n[^\\S\\n]*\\n|{b}).)*{b}' for a, b in (('"', '"'), ('“', '”'), ('「', '」'), ('『', '』'), (r'\{', r'\}'))) + '|<d>.*?</d>', re.S)   # a spoken line, wrapped or not, however long; only H3's own tags reach across a blank line
+HAN = r'\u3005-\u3007\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff\U00020000-\U0003ffff'   # scripts written without spaces between words, or with few
+
+CARRIED = re.compile(r'\brefer\s+to\s+the\s+lighting\s+changes,\s+camera\s+movement\s+and\s+motion\b', re.I)   # the sentence a video reference is given, word for word
+
+
+def content_words(t):
+    """words of three letters or more, small words out, a plural or a verb's -s off: smooths = smooth. Chinese, Japanese and Korean have no
+    such words to cut at: every pair of neighbouring characters counts instead"""
+    han = [run[k:k + 2] for run in re.findall(f'[{HAN}]+', t) for k in range(max(1, len(run) - 1))]; t = re.sub(f'[{HAN}]+', ' ', t)
+    return {re.sub(r'(?<=[a-z]{3})s$', '', w) for w in re.findall(r"[^\W\d_]{3,}", t.lower()) if w not in SMALL} | set(han)
+
+
+def swap_rows(path, text):
+    """L45: the swap file against the prompt"""
+    import json
+    try:
+        with open(path, encoding='utf-8') as fh: S = json.load(fh)
+    except (OSError, ValueError) as ex: return [('WARN', 'L45', f'the swap file cannot be read: {ex}')]
+    if not isinstance(S, dict) or not isinstance(S.get('adapt'), list):
+        return [('WARN', 'L45', 'no "adapt" list: nobody checked the source clip\'s actions against the new subject — write the rows, or [] when every one holds (DIALECTS § the swap check)')]
+    out = []
+    if any(c == '"' and p.isnumeric() and not re.match(f'[{HAN}]', p) for p, c in zip(text, text[1:])) or any(p.count('"') % 2 for p in re.split(r'\n[^\S\n]*\n', text)):   # 6" or the end of a spoken "Take 1": nothing in the text says which, so no row is compared on a guess
+        out.append(('WARN', 'L45', 'a straight " right behind a number, or one without its pair, can be an inch mark or the edge of speech, so the rows cannot be compared: write six-inch, and set speech the way the dialect does, {…} or <d>…</d>, else in curly quotes'))
+    text = CARRIED.sub(' ', SPOKEN.sub(' ', text)); have = content_words(text)   # a rewrite that is only SPOKEN is not an action; nor is the reference sentence: its "changes, camera" would stand in for "she changes grip on the camera"
+    for n, x in enumerate(S['adapt'], 1):
+        miss = [k for k in ('source', 'why', 'now') if not (isinstance(x, dict) and isinstance(x.get(k), str) and x[k].strip())]
+        if miss: out.append(('WARN', 'L45', f'adapt row {n} lacks {", ".join(miss)}')); continue
+        if out and out[0][2].startswith('a straight'): continue
+        want = content_words(x['now']); gone = sorted(w for w in want - have if len(w) > 1 or w not in text)   # one character alone is looked for as it stands
+        if not want: out.append(('WARN', 'L45', f'adapt row {n}: "{x["now"][:60]}" has no word to look for in the prompt - read it by eye'))
+        elif len(gone) * 2 > len(want):
+            out.append(('WARN', 'L45', f'adapt row {n}{" (" + str(x["at"]) + " s)" if x.get("at") is not None else ""}: "{str(x["now"])[:60]}" is not in the prompt (missing: {", ".join(gone[:6])})'))
+    return out
 
 
 def _selftest():
@@ -129,6 +170,54 @@ def _selftest():
     ]
     bad = 0
     with tempfile.TemporaryDirectory() as d:
+        import json
+        vest = 'A medium shot of the man in the jacket in @Image1. At 7 s both hands smooth the closed jacket front outward.'
+        row = {'at': 7.5, 'source': 'both hands pull the vest open', 'why': 'the jacket is zipped', 'now': 'both hands smooth the closed jacket front outward'}
+        grip = {'source': 'she lifts the camera by its strap', 'why': 'the new one has no strap', 'now': 'She changes grip on the camera'}
+        for name, swap, prompt, fires in (('unchecked', {'swaps': []}, vest, True), ('checked', {'adapt': []}, vest, False), ('carried', {'adapt': [row]}, vest, False), ('half', {'adapt': [{'now': 'x'}]}, vest, True),
+                                          ('absent', {'adapt': [row]}, 'A medium shot; he pulls the vest open.', True), ('list', [], vest, True), ('missing', None, vest, True), ('numbers', {'adapt': [{'source': 123, 'why': True, 'now': 42}]}, vest, True),
+                                          ('wrapped', {'adapt': [row]}, 'He pulls the vest open. She says "Both hands smooth\nthe closed jacket front outward."', True),
+                                          ('chinese', {'adapt': [{**row, 'now': '双手抚平夹克前襟'}]}, '纪实摄影，漫射光，哑光表面。她用双手抚平夹克前襟。', False),
+                                          ('long speech', {'adapt': [row]}, 'He pulls the vest open. She says "' + 'Well, listen to me now. ' * 40 + 'Both hands smooth the closed jacket front outward."', True),
+                                          ('between two quotes', {'adapt': [row]}, 'She says “Look\n\nBoth hands smooth the closed jacket front outward.\n\nat that”', False),
+                                          ('an inch mark first', {'adapt': [row]}, 'A medium shot. On a 6" monitor he opens the vest.\nShe says "Both hands smooth the closed jacket front outward."', True),
+                                          ('an inch mark inside speech', {'adapt': [row]}, 'She says "On the 6" screen, both hands smooth the closed jacket front outward."\nHe opens the vest.', True),
+                                          ('speech that ends in a number', {'adapt': [row]}, 'She says "Both hands smooth the closed jacket front outward by 5" and he opens the vest.', True),
+                                          ('an inch mark and the action', {'adapt': [row]}, 'On a 6" monitor both hands smooth the closed jacket front outward. She says "Look."', True),
+                                          ('lines that end in numbers', {'adapt': [row]}, 'She says "Take 1". He opens the vest. She says "Both hands smooth the closed jacket front outward on count 2".', True),
+                                          ('the action between two of them', {'adapt': [row]}, 'She says "Take 1" and both hands smooth the closed jacket front outward. She says "Take 2".', True),
+                                          ('two inch marks in one line', {'adapt': [row]}, 'She says "On the 6" screen or the 8" one, both hands smooth the closed jacket front outward." He opens the vest.', True),
+                                          ('a number, then an inch mark', {'adapt': [row]}, 'She says "Take 1". Both hands smooth the closed jacket front outward on a 6" display.', True),
+                                          ('a speaker label', {'adapt': [row]}, 'She says "Take 1". He opens the vest. VO:"Both hands smooth the closed jacket front outward."', True),
+                                          ('a speaker label behind a number and a comma', {'adapt': [{**row, 'now': '双手抚平夹克前襟'}]}, '她说："第1", 他拉开背心。旁白："双手抚平夹克前襟"', True),
+                                          ('a speaker label in brackets', {'adapt': [row]}, 'She says "Take 1", he opens the vest. [VO]"Both hands smooth the closed jacket front outward."', True),
+                                          ('chinese speech behind its verb', {'adapt': [{**row, 'now': '双手抚平夹克前襟'}]}, '她说"第1"，他拉开背心。旁白说"双手抚平夹克前襟"然后停下。', True),
+                                          ('curly speech and six-inch', {'adapt': [row]}, 'She says “Take 1” and on a six-inch monitor both hands smooth the closed jacket front outward.', False),
+                                          ('a wide digit', {'adapt': [{**row, 'now': '双手抚平夹克前襟'}]}, '６"屏幕上，他拉开背心。她说"双手抚平夹克前襟。"', True),
+                                          ('a fraction', {'adapt': [row]}, 'On a 5½" screen he opens the vest. She says "Both hands smooth the closed jacket front outward."', True),
+                                          ('a quote without its pair', {'adapt': [row]}, 'She says "Look, and both hands smooth the closed jacket front outward.', True),
+                                          ('chinese speech that ends in a numeral', {'adapt': [{**row, 'now': '双手抚平夹克前襟'}]}, '她说"数到三"，双手抚平夹克前襟。', False),
+                                          ('chinese speech that ends in a round zero', {'adapt': [{**row, 'now': '双手抚平夹克前襟'}]}, '她说"二〇三〇"，双手抚平夹克前襟。', False),
+                                          ('after an empty field', {'adapt': [row]}, 'Shot 1: ""\nShot 2: He opens the vest. She says "Both hands smooth the closed jacket front outward."', True),
+                                          ('between two quotes, wide spaces', {'adapt': [{**row, 'now': '双手抚平夹克前襟'}]}, '「看\n\u3000\n双手抚平夹克前襟\n\u00a0\n那个」', False),
+                                          ('one character', {'adapt': [{**row, 'now': '跳'}]}, '纪实摄影，漫射光，哑光表面。她跳起来。', False), ('one character, not there', {'adapt': [{**row, 'now': '跳'}]}, '纪实摄影，漫射光，哑光表面。她走过来。', True),
+                                          ('chinese, not there', {'adapt': [{**row, 'now': '双手抚平夹克前襟'}]}, '纪实摄影，漫射光，哑光表面。她拉开背心走向窗边。', True),
+                                          ('only in the reference line', {'adapt': [grip]}, 'Refer to the lighting changes, camera movement and motion in @Video 1. 7-9s: Close-up, she smiles.', True),
+                                          ('the action behind a full-width stop', {'adapt': [{**row, 'now': '双手抚平夹克前襟'}]}, '实拍。Refer to the camera movement and motion in @Video 1！ 0-9s：近景，她用双手抚平夹克前襟，衣服参考 @Image 1。', False),
+                                          ('spoken in H3 tags across a blank line', {'adapt': [grip]}, 'She smiles. <d>[English] Well.\n\nShe changes grip on the camera</d>', True),
+                                          ('the reference line, wrapped', {'adapt': [grip]}, 'Refer to the lighting\nchanges, camera\nmovement and motion in @Video 1. 7-9s: Close-up, she smiles.', True),
+                                          ('the action on the next line', {'adapt': [grip]}, 'Refer to the lighting changes, camera movement and motion in @Video 1\n(7-9s) Close-up, she changes grip on the camera of @Image 1.', False),
+                                          ('the action in the next paragraph', {'adapt': [grip]}, 'Refer to the lighting changes, camera movement and motion in @Video 1\n\nFor the close-up, she changes grip on the camera.', False),
+                                          ('the action in the same sentence', {'adapt': [grip]}, 'Refer to the lighting changes, camera movement and motion in @Video 1, and she changes grip on the camera of @Image 1.', False),
+                                          ('a light that changes', {'adapt': [{**grip, 'now': 'The light changes to green'}]}, 'A green car waits.', True), ('a light that changes, carried', {'adapt': [{**grip, 'now': 'The light changes'}]}, 'The light changes.', False),
+                                          ('beside the reference line', {'adapt': [grip]}, 'Refer to the lighting changes, camera movement and motion in @Video 1. 7-9s: Close-up, she changes grip on the camera.', False),
+                                          ('opposite', {'adapt': [{**row, 'now': 'The jacket stays zipped shut'}]}, 'The jacket stays open.', True),
+                                          ('spoken', {'adapt': [row]}, 'He pulls open the vest. She says "Both hands smooth the closed jacket front outward."', True)):
+            f = os.path.join(d, f'{name}.json')
+            if swap is not None:
+                with open(f, 'w', encoding='utf-8') as fh: json.dump(swap, fh)
+            cases.append(('seedance-2.5', prompt, 'L45', fires, ['--swap', f]))
+        cases.append(('seedance-2.5', vest, 'L45', False))   # no --swap: silent
         for i, (dialect, prompt, row, fires, *extra) in enumerate(cases):
             f = os.path.join(d, f'case{i}.txt')
             with open(f, 'w', encoding='utf-8') as fh:
@@ -157,6 +246,7 @@ def main():
     ap.add_argument('--duration', type=float, help='the call duration in seconds (it rides on the call, never in the prose) — scopes L34')
     ap.add_argument('--mechanism', help='the product\'s own moving parts, comma-separated (lid,hinge,dial) — L42 runs only on a product beat, named by these')
     ap.add_argument('--locked', help='the first-line prompt this series was calibrated on — any sentence that differs outside the quoted line WARNs (L36)')
+    ap.add_argument('--swap', help='the shot\'s swap file, for a subject swapped into an existing clip (L45)')
     a = ap.parse_args()
     text = open(a.prompt, encoding='utf-8').read()
     refs = [r for r in a.refs.split(',') if r]
@@ -527,6 +617,8 @@ def main():
         if not STYLE.search(lead):
             rows.append(('WARN', 'L41', f'the first shot does not open with a style word — "Live-action, …" first, then the '
                                         f'composition (REALISM.md § 3.1): "{lead.strip()[:70]}"'))
+
+    if a.swap is not None: rows += swap_rows(a.swap, text)
 
     # report
     order = {'FAIL': 0, 'WARN': 1}

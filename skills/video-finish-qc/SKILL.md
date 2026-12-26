@@ -192,7 +192,8 @@ per-hero check had passed, 2026-09-26), `--prev-expect changed:<ids>` a re-cut w
 `--prev-expect same` a finish that copies the approved file (look none, nothing re-encoded); `--prev-edl <the previous EDL>` whenever an event before the change moved, or every later event reads changed · the platform contract as INFO (the range tag, the keyframe spacing, the edit lists). Then the eye and the
 ear on the delivered file: the grade at zoom at several timecodes, the mouth check on the wides, the audio
 at every cut and hit, the captions against the VO, a delivered frame beside the source's display frame at 1:1 (a circle stays a
-circle). Every instrument carries its known-answer case. With no operator reachable (a headless run) the eye and the ear are
+circle), and the reads clients catch and critics miss — type over type inside a transition, a label against its value, dead
+space, the opening, the music's joins, the hero's sound, uneven rows (QC.md § What clients catch). Every instrument carries its known-answer case. With no operator reachable (a headless run) the eye and the ear are
 PROVISIONAL: the instruments stand in, and a look/listen queue of timecodes rides the handoff — nothing is final until the
 operator has done it.
 Designed content (explainer scenes, kinetic titles, cards) adds two judgement rows: `designed_frame_metrics.py` on the

@@ -127,7 +127,9 @@ Motion is read on the frames too, never only at speed: `video-finish-qc` `decode
 one-frame pop and one-frame step and the flash rate, with the element's own declared cuts (`--accepted`) set aside —
 its floor is a step of ~2 levels over the whole frame, so a small element's snap needs `--tiles`, a lead that designed
 slams, wipes and shakes also fire. Then the contact sheet at the element's beats (`video-take-review` `contact_sheet.sh
---beats`, at phone size with `--phone`) and the frames either side of every flagged one.
+--beats`, at phone size with `--phone`) and the frames either side of every flagged one. EVERY frame of a transition that
+carries type is read, for one line of text over another, and every label is read beside its value at the start, middle and end
+of its animation — settled frames pass both (`video-finish-qc` QC.md § What clients catch and critics miss).
 
 A composition that sets text is read at the source too: `literal_audit.py hyper/<name> --approved <approved copy>`
 lists every string it can put on screen that the approved copy does not carry — a counter's intermediate or a label

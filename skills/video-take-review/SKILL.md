@@ -39,6 +39,7 @@ Continuity first, the matrix and the self-tests do not move — `video-productio
 ```
 python3 scripts/qc_seed.py --out review --plate <accepted plate> takes/S02-G4-s1.mp4
 bash    scripts/contact_sheet.sh takes/S02-G4-s1.mp4 4 4         # --at s,… · --beats <beat_grid / timeline JSON> · --phone (360 px, one a second)
+python3 scripts/motion_keys.py takes/S02-G4-s1.mp4 --out review/S02-G4-s1-keys.jpg   # a take with ACTION: the frames that fix the motion, not a clock's
 python3 scripts/speech_timing.py takes/S02-G4-s1.mp4 --wpm 230,250   # a take that SPEAKS; see the delivery row
 python3 scripts/seed_montage.py --out review/S02-G4-montage.jpg takes/S02-G4-s*.mp4   # every seed of the shot on ONE sheet
 python3 scripts/attach_proof.py --root <project> --take S02-G4-s1   # every gated reference was SENT — the attachment row
@@ -47,6 +48,12 @@ python3 scripts/attach_proof.py --root <project> --take S02-G4-s1   # every gate
 **The seeds of one shot are then read TOGETHER** (`seed_montage.py`): the seeds as columns at the same fractions of their
 length, and a similarity table naming the near-duplicates — read one at a time, a near-duplicate looks like a new angle.
 A void's row names the lever the next generation pulls (ACCEPTANCE-MATRIX.md § The lever a miss pulls).
+
+**A take with action is surveyed by its motion, not by a clock.** A sheet at a fixed interval shows two frames of a rest and
+never the turn between them; `motion_keys.py` keeps the pose before each move, the pose it lands in, a turn where the motion slows,
+and then whatever frame is least like the ones already kept, up to `--max` a shot. A small thing that turns at full speed can still
+be missed. It picks what to look at and judges nothing: a named state is still
+read on every frame (§ 3).
 
 `qc_seed.py` gives the cut list (per-frame diff), the **continuity sheet** — the plate | the first frame
 of every cut | the last frame — a 1 fps tile, the native-audio RMS peak (the hit's time) and a whisper

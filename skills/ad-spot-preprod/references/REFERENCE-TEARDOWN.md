@@ -46,6 +46,15 @@ is written from (`designed-elements` STYLE-BRIEF § 5). The strip is cut from th
 no frame of a neighbouring shot can enter it at any source rate (a fractional or a variable one included), and a shot
 shorter than one strip frame still shows its own first frame.
 
+**A shot whose ACTION is the reason it is in the set** — a gag, a reveal, a pour, a dance phrase — gets
+`video-take-review` `motion_keys.py <ref> --from <s> --to <s> --out <sheet>`: the pose before each move, where it lands and
+where it slows to turn, a dozen frames where the dense strip needs a page. Its bounds are the shot's `t0` − 0.1 and `t1` + 0.1 from
+the teardown's JSON: that clock is the analysis rate's and can sit a frame or two off the file's own (a fractional or variable rate, a sound
+that starts before the picture), and the tool reads the cuts itself. Look at its printed shots
+before the sheet: the wanted one stands alone between two slivers. When a soft or a quick join was not cut, find the join's own frame with
+the same tool (`--from <join − 0.1> --to <join + 0.1> --every --out <sheet>`: every frame with its number, its time and its change from the one
+before) and give its number, for the joins inside the window: `--cuts f496,f526`. Never the JSON's times there: they can name the frame beside it. The strip stays the read for HOW type or a line moves.
+
 **Its limits, read before its numbers:** a dissolve reads as one cut or none; a whip pan can read as a cut; a profile or
 a very small face reads "none"; "motion" is the frame's dominant motion, camera or subject. The sheet is read before a
 number is trusted.

@@ -50,6 +50,10 @@ The full contracts, wire limits and moderation classes: [`references/DIALECTS.md
 GPT Image 2.5 (Sunburst, the capture sentence, night exposure, a clean image, realism edits that keep an approved still)
 and footage on MiniMax H3 (the style first, the camera vocabulary, grain in the video, the safe negative form, singing,
 a front-end's one scene text). A governed project's skill gate denies a prompt write until this skill is loaded.
+**A subject swapped into an existing clip** (an object swap, a video edit that replaces a person, a garment or a product, a
+remake of a reference) **gets the swap check first**: each source action that touches the replaced thing is asked whether
+the new one has the part, the state and the weight for it, and the answer — rewrites, or an explicit empty list — is written
+in `prompts/v2v/<SHOT>.swap.json` (DIALECTS.md § the swap check; `prompt_lint.py --swap`).
 Parameters — resolution, duration, aspect, audio toggle — never appear in the prompt; they ride on the call.
 
 **Done when:** the dialect is named, the reference slots are listed in upload order with their names, and

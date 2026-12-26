@@ -113,7 +113,8 @@ every item's outcome (file, EDL, credits) is on its ledger row and its answer in
 python3 ~/.claude/skills/client-rounds/scripts/delivery_ask.py --root <project> --edl edit/<SPOT>-EDL-v9.json --deliv deliver/<file>.mp4 --winroot '<project root as the operator opens it>' --log logs/<SPOT>-v9-run.txt --round prompts/CLIENT-ROUND-<date>.json --compare review/<SPOT>-v8-v9.html --changed "…" --doubt "0:41 …" --q "… (37.5 cr) — yes or no?"
 ```
 
-The delivered file is QC'd first (`video-finish-qc`); then the ask: the spot and version by its full
+The delivered file is QC'd first (`video-finish-qc`) and the reads clients catch and critics miss (its QC.md) are gone
+through; then the ask: the spot and version by its full
 path as the operator opens it, runtime and size (≤ 30 MiB in chat, else the path), what changed mapped to the client's
 items, the VO script as placed, the QC line and the beat sheet, **residual doubts with frame times in
 the note — never a re-roll question**, what is frozen, and the decisions as **numbered plain questions
